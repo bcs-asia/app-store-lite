@@ -1,0 +1,9 @@
+{
+  "build": "node tools/build.js && node tools/test_lite.js && STORE_HMI=ID8 node tools/test_lite.js",
+  "requires": {
+    "bcs-tools": "1.1.0",
+    "mgu-deploy": "0.8.12",
+    "mgu-updater": "0.8.28",
+    "mgu-render": "0.3.1"
+  }
+}

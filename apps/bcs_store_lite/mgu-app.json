@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "id": "bcs_store",
+  "version": "3.6.10",
+  "tree": "package",
+  "modules": [
+    "src/lite.js",
+    "src/lite_view.js",
+    "lib/client.js",
+    "src/bcs_link.js",
+    "src/bcs_stats.js",
+    "src/bcs_lock.js",
+    "src/bcs_fs.js",
+    "src/bcs_net.js",
+    "src/bcs_vin.js",
+    "src/bcs_id.js",
+    "src/bcs_config.js",
+    "src/bcs_ota.js"
+  ],
+  "sdk": [
+    "oap-sdk/src/core/OnlineApp.js",
+    "oap-sdk/src/logging/logging",
+    "oap-sdk/src/utils/getVin"
+  ]
+}

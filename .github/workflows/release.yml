@@ -1,0 +1,19 @@
+name: Publish BCS Store Lite
+# Runs when release-assets change on main: one release, the latest.
+on:
+  push:
+    branches: [main]
+    paths: ['release-assets/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          V=$(node -p "require('./apps/bcs_store_lite/mgu-app.json').version")
+          gh release view "v$V" >/dev/null 2>&1 && gh release upload "v$V" release-assets/* --clobber || \
+            gh release create "v$V" release-assets/* --latest --title "BCS Store Lite $V" --notes "Shows the car code and installs the full BCS Store once BCS has activated the car."
