@@ -1,0 +1,38 @@
+{
+  "schema": 1,
+  "components": [
+    {
+      "id": "bcs_store",
+      "kind": "app",
+      "path": "apps/bcs_store_lite",
+      "title": "BCS STORE",
+      "description": "Activates your car and installs the full BCS Store",
+      "requires": {
+        "bcs-tools": "1.1.0",
+        "mgu-deploy": "0.8.12",
+        "mgu-updater": "0.8.28",
+        "mgu-render": "0.3.1"
+      },
+      "mguHmi": [
+        "ID7",
+        "ID8"
+      ],
+      "build": "unit",
+      "uninstallable": false
+    },
+    {
+      "id": "bcs-tools",
+      "kind": "tool",
+      "path": "tools/bcs-tools",
+      "title": "BCS Tools",
+      "description": "Gives BCS Store BCS's own updater, also beside another Store, so that it can install and remove apps, change sources and restart the head unit",
+      "requires": {
+        "mgu-deploy": "0.8.42"
+      },
+      "mguHmi": [
+        "ID7",
+        "ID8"
+      ]
+    }
+  ]
+}

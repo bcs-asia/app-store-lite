@@ -2,7 +2,7 @@
 
 For BMW head units with iDrive 7 or iDrive 8 (MGU). It activates your car with BCS Automotive Solutions, then installs the full BCS Store.
 
-1. In your car's Store, add the source `bcs-asia/app-store-lite` (channel: Releases) and install **BCS STORE**. Restart the head unit if it asks.
+1. In your car's Store, add the source `bcs-asia/app-store-lite` (channel: Releases; branch main works too) and install **BCS STORE**. Restart the head unit if it asks.
 2. Connect the car to the internet and open BCS Store. It shows your **car code**.
 3. Send the car code to your installer or the BCS Team.
 4. Once BCS has activated the car, press **Check again**, then **Install BCS Store**.

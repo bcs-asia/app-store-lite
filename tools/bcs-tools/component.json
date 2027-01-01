@@ -1,0 +1,59 @@
+{
+  "id": "bcs-tools",
+  "kind": "tool",
+  "version": "1.1.0",
+  "title": "BCS Tools",
+  "description": "Gives BCS Store BCS's own updater, also beside another Store, so that it can install and remove apps, change sources and restart the head unit",
+  "files": [
+    {
+      "path": "switch.sh",
+      "mode": "0755",
+      "from": "files/switch.sh"
+    },
+    {
+      "path": "component.json",
+      "mode": "0644",
+      "from": "files/component.json"
+    },
+    {
+      "path": "mgu-updater.tgz",
+      "mode": "0644",
+      "from": "files/mgu-updater.tgz"
+    },
+    {
+      "path": "mgu-deploy.tgz",
+      "mode": "0644",
+      "from": "files/mgu-deploy.tgz"
+    },
+    {
+      "path": "bcs-updater.tgz",
+      "mode": "0644",
+      "from": "files/bcs-updater.tgz"
+    },
+    {
+      "path": "bcs-updater.json",
+      "mode": "0644",
+      "from": "files/bcs-updater.json"
+    }
+  ],
+  "units": [
+    {
+      "name": "bcs-tools.service",
+      "from": "units/bcs-tools.service"
+    }
+  ],
+  "enable": [
+    {
+      "unit": "bcs-tools.service",
+      "target": "multi-user.target"
+    }
+  ],
+  "recmgr": [
+    "bcs-updater"
+  ],
+  "restart": [],
+  "mguHmi": [
+    "ID7",
+    "ID8"
+  ]
+}

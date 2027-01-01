@@ -1,5 +1,6 @@
 name: Publish BCS Store Lite
-# Runs when release-assets change on main: one release, the latest.
+# Runs when release-assets change on main: the version's release (the latest), then the `catalog` release,
+# which a car reads without GitHub's API and its hourly limit. mgu-repo.json and tools/bcs-tools are the same for a car on branch main.
 on:
   push:
     branches: [main]
@@ -17,3 +18,5 @@ jobs:
           V=$(node -p "require('./apps/bcs_store_lite/mgu-app.json').version")
           gh release view "v$V" >/dev/null 2>&1 && gh release upload "v$V" release-assets/* --clobber || \
             gh release create "v$V" release-assets/* --latest --title "BCS Store Lite $V" --notes "Shows the car code and installs the full BCS Store once BCS has activated the car."
+          gh release view catalog >/dev/null 2>&1 && gh release upload catalog release-assets/bcs_store.png release-assets/catalog.json --clobber || \
+            gh release create catalog release-assets/catalog.json release-assets/bcs_store.png --latest=false --title "Catalog" --notes "The list a car's Store reads. The downloads are in the latest BCS Store Lite release."
