@@ -39,8 +39,8 @@
           "rows": [
             {
               "Text": {
-                "value": "",
-                "type": "Text"
+                "value": "SID_STORE_STARTING",
+                "type": "StringId"
               }
             }
           ]

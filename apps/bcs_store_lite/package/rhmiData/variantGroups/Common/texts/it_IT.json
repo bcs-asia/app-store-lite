@@ -3,5 +3,6 @@
   "SID_STORE_TITLE": "BCS STORE",
   "SID_STORE_LITE": "BCS STORE LITE",
   "SID_STORE_CAR_CODE": "Car code",
-  "SID_STORE_CHECK_AGAIN": "Check again"
+  "SID_STORE_CHECK_AGAIN": "Check again",
+  "SID_STORE_STARTING": "Starting. Please wait a moment."
 }

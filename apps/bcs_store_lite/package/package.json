@@ -1,6 +1,6 @@
 {
   "name": "bcs_store",
-  "version": "3.6.10",
+  "version": "3.6.11",
   "description": "BCS Store Lite: activates the car and installs the full BCS Store (GPL-3.0-or-later; parts from Robert Nisipeanu MGU Store v0.9.40)",
   "private": false,
   "main": "javascript/runner.js",

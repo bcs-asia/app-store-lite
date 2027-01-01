@@ -6,12 +6,12 @@
       "kind": "app",
       "title": "BCS STORE",
       "description": "Activates your car and installs the full BCS Store",
-      "version": "3.6.10",
+      "version": "3.6.11",
       "artifact": {
-        "name": "bcs_store@3.6.10.tgz",
-        "size": 68924,
-        "sha256": "0b11b5d96cdc6d1f7fcd7055dd5ec95ee82234282f5f79db4acd6516bbfd4974",
-        "url": "https://github.com/bcs-asia/app-store-lite/releases/download/v3.6.10/bcs_store@3.6.10.tgz"
+        "name": "bcs_store@3.6.11.tgz",
+        "size": 69788,
+        "sha256": "79d0aa8960a5caa984d189a97cf754f805783776e87ccd52d4b5b66e09a39a9b",
+        "url": "https://github.com/bcs-asia/app-store-lite/releases/download/v3.6.11/bcs_store@3.6.11.tgz"
       },
       "build": "unit",
       "requires": {
@@ -45,7 +45,7 @@
         "name": "bcs-tools@1.1.0.tgz",
         "size": 8452996,
         "sha256": "ccd7c9bfd7a7d2c434b503c011d5c6b5cf15feaa98be76c547f9bf30b77ce00d",
-        "url": "https://github.com/bcs-asia/app-store-lite/releases/download/v3.6.10/bcs-tools@1.1.0.tgz"
+        "url": "https://github.com/bcs-asia/app-store-lite/releases/download/v3.6.11/bcs-tools@1.1.0.tgz"
       }
     }
   ]

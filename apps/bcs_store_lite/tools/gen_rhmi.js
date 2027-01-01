@@ -9,13 +9,14 @@ const TITLE = 'BCS STORE';      // the full Store's: the updater tells an instal
 const LANGS = ['ar_AE', 'cs_CZ', 'da_DK', 'de_DE', 'el_GR', 'en_GB', 'en_US', 'es_ES', 'es_MX', 'fi_FI', 'fr_CA', 'fr_FR', 'he_IL', 'hu_HU', 'id_ID',
     'it_IT', 'ja_JP', 'ko_KR', 'nl_BE', 'nl_NL', 'no_NO', 'pl_PL', 'pt_BR', 'pt_PT', 'ro_RO', 'ru_RU', 'sk_SK', 'sl_SI', 'sv_SE', 'th_TH', 'tr_TR',
     'uk_UA', 'vi_VN', 'zh_CN', 'zh_TW', 'zh_yue_Hans_CN', 'zh_yue_Hant_CN'];
-const TEXTS = { SID_TEMP_EMPTY: '', SID_STORE_TITLE: TITLE, SID_STORE_LITE: 'BCS STORE LITE', SID_STORE_CAR_CODE: 'Car code', SID_STORE_CHECK_AGAIN: 'Check again' };
+const TEXTS = { SID_TEMP_EMPTY: '', SID_STORE_TITLE: TITLE, SID_STORE_LITE: 'BCS STORE LITE', SID_STORE_CAR_CODE: 'Car code', SID_STORE_CHECK_AGAIN: 'Check again',
+    SID_STORE_STARTING: 'Starting. Please wait a moment.' };
 
 const sid = (id) => (id ? { value: id, type: 'StringId' } : { value: '', type: 'Text' });
 const bool = (value) => ({ value, type: 'Bool' });
 const media = (text, freq) => ({ PrimaryText: sid(text), FrequencyText: sid(''), FrequencyVisible: bool(freq), IconVisible: bool(false), ProgressVisible: bool(false), IsPlaying: bool(false) });
 const PARTS = [
-    { id: 20, name: 'liteStatus', focus: 0, ID7: ['label', 'LT_Label_4Row_1TextDyn', { Text: sid('') }], ID8: ['label', 'LT_ScrollLabel', { Text: sid('') }] },
+    { id: 20, name: 'liteStatus', focus: 0, ID7: ['label', 'LT_Label_4Row_1TextDyn', { Text: sid('SID_STORE_STARTING') }], ID8: ['label', 'LT_ScrollLabel', { Text: sid('SID_STORE_STARTING') }] },
     { id: 21, name: 'liteCode', focus: 3, hidden: true, ID7: ['button', 'LT_Button_1Row_2Col7030_2Text', { Text1stCol: sid('SID_STORE_CAR_CODE'), Text2ndCol: sid('') }],
         ID8: ['button', 'LT_Button_MediaEntry_1Row', media('SID_STORE_CAR_CODE', true)] },
     { id: 22, name: 'liteInstall', focus: 3, hidden: true, ID7: ['button', 'LT_Button_1Row', { Text: sid('') }], ID8: ['button', 'LT_Button_MediaEntry_1Row', media('', false)] },

@@ -28,9 +28,14 @@ const NAMES = ['liteStatus', 'liteCode', 'liteInstall', 'liteCheck'];
 const RECHECK_MS = 2 * 60 * 1000;       // open and not activated yet: BCS is asked again this often
 const TICK_MS = 5000;                   // the key and the time are looked at this often while open
 const CHECK_LOCK_MS = 8000;
+const HMI_MS = 4000;                    // an answer the HMI owes is waited for this long: the app never stands still for it
+const HIDE_SETTLE_MS = 800;
+const OPEN_TRIES = 6;
+const OPEN_AGAIN_MS = 800;
 const FOREGROUND = ['ENTRY_POINT', 'LUM', 'BOOKMARK', 'START_WIDGET', 'TRIGGER_HMI', 'SPEECH_COMMAND'];
 
 const read = (n) => { try { return fs.readFileSync(path.join(DATA_DIR, n), 'utf8').trim(); } catch (e) { return ''; } };
+const isTrue = (v) => v === true || v === 1 || v === 'true' || v === '1';
 const secret = () => read(here().secret);
 
 class Lite extends OnlineApp {
@@ -90,26 +95,64 @@ class Lite extends OnlineApp {
         const known = (this.appDescription && this.appDescription.application.entryPoints) || [];
         const ours = this.getEntryPoints().find((ep) => known.some((d) => d.uuid === ep.getDescription().uuid));
         if (!ours) { return Promise.reject(new Error('no entry point handed over by the manager')); }
-        return ours.init()
+        this._follow(rhmi);
+        return this._rows()
+            .then(() => ours.init())
             .then(() => rhmi.mapEntryState(ours.getDescription().uuid, this._state))
             .then(() => ours.setAvailability('ENABLED'))
             .then(() => { if (front) { this.registerActive(); } return this.initialized(); })
             .then(() => {
                 this._ready = true;
+                if (this._visible) { this._report(true); } else if (front) { this._show(true); }
                 this._render();
-                if (front) { this._show(true); }
                 const last = this.getLastExecutedEntryPointUuid && this.getLastExecutedEntryPointUuid();
                 return last ? this._open(last) : undefined;
             });
     }
 
-    _open(uuid) {
-        if (this._ended || !this.rhmiApplication || !uuid) { return Promise.resolve(); }
+    /* The HMI has no rows of a screen until the app hands them over: it opens black, and every text written to it is refused. */
+    _rows() {
+        if (this._hasRows) { return Promise.resolve(); }
+        let timer;
+        const late = new Promise((resolve, reject) => { timer = setTimeout(() => reject(new Error('no answer')), HMI_MS); });
+        const sent = Promise.resolve().then(() => this._state.updateResources()).then(() => {
+            this._hasRows = true;
+            this._written = {};
+            this._render();
+        });
+        return Promise.race([sent, late]).catch((e) => logger.warn(`screen rows: ${e && e.message}`)).then(() => clearTimeout(timer));
+    }
+
+    /* Whether the screen is in front, as the HMI tells it: a tap on the tile is not the only way back to it. */
+    _follow(rhmi) {
+        const hide = () => {
+            clearTimeout(this._hideTimer);
+            this._hideTimer = setTimeout(() => this._show(false), HIDE_SETTLE_MS);
+        };
+        this._state.on('visible', (ev) => { if (isTrue(ev && ev.visible)) { this._show(true); } else { hide(); } });
+        rhmi.on('applicationStackChanged', (stack) => {
+            const on = stack && typeof stack === 'object' ? Object.keys(stack) : [];
+            if (on.indexOf('ROOT_APP') >= 0) { this._show(true); } else if (on.length && this._visible) { hide(); }
+        });
+        rhmi.on('restoreHmi', () => {
+            this._written = {};
+            this._render();
+        });
+    }
+
+    /* Right after the tap that started the app the HMI can still refuse the screen: it is asked again. */
+    _open(uuid, tries = OPEN_TRIES) {
+        if (this._ended || !this.rhmiApplication || !this._state || !uuid) { return Promise.resolve(); }
         this._show(true);
-        return Promise.resolve(this.rhmiApplication.openEntryState(uuid)).catch((e) => logger.warn(`openEntryState failed: ${e && e.message}`));
+        clearTimeout(this._openTimer);
+        return this._rows().then(() => this.rhmiApplication.openEntryState(uuid)).catch((e) => {
+            logger.warn(`openEntryState refused: ${e && e.message}`);
+            if (tries > 1 && !this._ended) { this._openTimer = setTimeout(() => { if (this._visible) { this._open(uuid, tries - 1); } }, OPEN_AGAIN_MS); }
+        });
     }
 
     _show(on) {
+        clearTimeout(this._hideTimer);
         if (this._ended || this._visible === on) { return; }
         this._visible = on;
         clearInterval(this._timer);
@@ -118,12 +161,17 @@ class Lite extends OnlineApp {
             this._timer = setInterval(() => this._tick(), TICK_MS);
             this._tick();
         }
+        this._report(on);
+    }
+
+    _report(on) {
         if (!this._ready || !this._appStatusService) { return; }
         (on ? [this.registerActive(), this.registerHmiVisible()] : [this.unregisterHmiVisible(), this.registerInactive()])
             .forEach((r) => Promise.resolve(r).catch((e) => logger.warn(`app status report failed: ${e && e.message}`)));
     }
 
     _tick() {
+        if (!this._hasRows && this._ready) { this._rows(); }
         if (this._connected && this._st) {
             try { this._step(); } catch (e) { logger.warn(`lite: ${e.message}`); }
             if (!this._lock.active() && Date.now() - this._checkedAt >= RECHECK_MS) { this._check(false); }
@@ -206,7 +254,7 @@ class Lite extends OnlineApp {
     }
 
     _render() {
-        if (!this._visible || !this._ready || this._ended) { return; }
+        if (!this._visible || !this._hasRows || this._ended) { return; }
         const v = this._view();
         this._set('liteStatus', 'Text', v.status);
         this._set('liteCode', this._id8 ? 'FrequencyText' : 'Text2ndCol', v.code);
@@ -220,20 +268,28 @@ class Lite extends OnlineApp {
         const key = `${name}.${cell}`;
         if (this._written[key] === text) { return; }
         this._written[key] = text;
-        Promise.resolve(this._components[name].setValue(0, cell, text, 'Text')).catch((e) => logger.warn(`${key}: ${e && e.message}`));
+        Promise.resolve(this._components[name].setValue(0, cell, text, 'Text')).catch((e) => this._refused(key, e));
     }
 
     _seen(name, on) {
         const key = `${name}.visible`;
         if (this._written[key] === on) { return; }
         this._written[key] = on;
-        Promise.resolve(this._components[name].setProperty('Visible', on ? 1 : 0, 'UInt')).catch((e) => logger.warn(`${key}: ${e && e.message}`));
+        Promise.resolve(this._components[name].setProperty('Visible', on ? 1 : 0, 'UInt')).catch((e) => this._refused(key, e));
+    }
+
+    /* Written again at the next look (TICK_MS). */
+    _refused(key, e) {
+        delete this._written[key];
+        logger.warn(`${key}: ${e && e.message}`);
     }
 
     _end(why) {
         if (this._ended) { return this._ended; }
         logger.info(`BCS Store Lite shutting down (${why})`);
         clearInterval(this._timer);
+        clearTimeout(this._hideTimer);
+        clearTimeout(this._openTimer);
         this._client.close();
         this._ended = Promise.resolve().then(() => this.destroyBundles()).catch((e) => logger.info(`destroyBundles: ${e && e.message}`)).then(() => process.exit(0));
         return this._ended;
